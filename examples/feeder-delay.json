@@ -1,0 +1,10 @@
+{
+  "legs": [
+    {"id": "W", "origin": "West", "destination": "Hub", "depart": 0, "arrive": 25},
+    {"id": "E", "origin": "East", "destination": "Hub", "depart": 5, "arrive": 18},
+    {"id": "O", "origin": "Hub", "destination": "Coast", "depart": 45, "arrive": 65},
+    {"id": "I", "origin": "Island", "destination": "Bay", "depart": 10, "arrive": 25}
+  ],
+  "proposals": {"west": ["W", "O"], "east": ["E", "O"], "island": ["I"]},
+  "updates": [{"name": "east-delayed", "leg": "E", "depart": 5, "arrive": 30}]
+}

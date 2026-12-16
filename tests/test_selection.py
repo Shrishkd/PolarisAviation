@@ -27,3 +27,28 @@ class SelectionTests(unittest.TestCase):
         }
         duties = {"first": ("a", "c"), "second": ("a", "b")}
         self.assertEqual(choose_duties(legs, duties), ["second"])
+
+    def test_tie_breaks_by_sorted_duty_id(self):
+        legs = {
+            "a": Leg("a", "X", "Y", 0, 10),
+            "b": Leg("b", "Y", "Z", 25, 35),
+            "c": Leg("c", "Y", "W", 25, 35),
+        }
+        duties = {
+            "z_duty": ("a", "b"),
+            "a_duty": ("a", "c"),
+        }
+        self.assertEqual(choose_duties(legs, duties), ["a_duty"])
+
+    def test_overlapping_duties_fall_back_to_single_crew(self):
+        legs = {
+            "a": Leg("a", "X", "Y", 0, 10),
+            "b": Leg("b", "Y", "Z", 25, 35),
+        }
+        duties = {"d1": ("a",), "d2": ("a", "b")}
+        self.assertEqual(choose_duties(legs, duties), ["d2"])
+
+    def test_no_legal_duties_returns_empty(self):
+        legs = {"a": Leg("a", "X", "Y", 0, 100)}
+        duties = {"too_long": ("a",)}
+        self.assertEqual(choose_duties(legs, duties), [])

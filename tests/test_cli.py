@@ -31,3 +31,23 @@ class CommandLineTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(result.stdout, "")
         self.assertIn("missing.json", result.stderr)
+
+    def test_malformed_json_goes_to_stderr(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "bad.json"
+            path.write_text("{bad json", encoding="utf-8")
+            result = self.run_cli(path)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, "")
+        self.assertIn("bad.json", result.stderr)
+
+    def test_cli_on_feeder_delay_example(self):
+        path = Path(__file__).resolve().parents[1] / "examples" / "feeder-delay.json"
+        result = self.run_cli(path)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        output = json.loads(result.stdout)
+        self.assertEqual(len(output["plans"]), 2)
+        self.assertEqual(output["plans"][0]["snapshot"], "base")
+        self.assertEqual(output["plans"][0]["selected"], ["island", "west"])
+        self.assertEqual(output["plans"][1]["snapshot"], "east-delayed")
+        self.assertEqual(output["plans"][1]["selected"], ["east", "island"])
